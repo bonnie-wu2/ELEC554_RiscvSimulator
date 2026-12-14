@@ -1,5 +1,6 @@
 # ELEC554_RiscvSimulator
 ELEC 554 Final Project: Experimenting with Google's MPACT Sim
+Tutorial done by: Bonnie Wu and
 # MPACT-Sim Codelabs
 
 This repoistory contains the codelab exercises for the
