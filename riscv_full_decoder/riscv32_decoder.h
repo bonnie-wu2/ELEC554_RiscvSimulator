@@ -35,10 +35,34 @@ namespace codelab {
 using riscv::RiscVState;
 
 // Exercise 1 - step 1. Fill in the factory class definition.
-class RiscV32IsaFactory;
+class RiscV32IsaFactory : public RiscV32IInstructionSetFactory {
+ public:
+  std::unique_ptr<Riscv32Slot> CreateRiscv32Slot(ArchState *state) override {
+    return std::make_unique<Riscv32Slot>(state);
+  }
+};
+
 
 // Exercise 1 - step 2. Fill in the decoder class definition.
-class RiscV32Decoder;
+class RiscV32Decoder : public generic::DecoderInterface {
+    public:
+    using SlotEnum = SlotEnum;
+    using OpcodeEnum = OpcodeEnum;
+
+RiscV32Decoder(riscv::RiscVState *state, util::MemoryInterface *memory);
+    RiscV32Decoder() = delete;
+    ~RiscV32Decoder() override;
+    generic::Instruction *DecodeInstruction(uint64_t address) override;
+
+    private:
+    riscv::RiscVState *state_;
+    util::MemoryInterface *memory_;
+    RiscV32IsaFactory *riscv_isa_factory_;
+    RiscV32IEncoding *riscv_encoding_;
+    RiscV32IInstructionSet *riscv_isa_;
+    generic::DataBuffer *inst_db_;
+};
+
 
 }  // namespace codelab
 }  // namespace sim

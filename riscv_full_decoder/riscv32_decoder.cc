@@ -25,13 +25,28 @@ namespace codelab {
 // Exercise 1 - Step 3.
 
 // Constructor.
-// RiscV32Decoder::RiscV32Decoder(RiscVState *state, MemoryInterface *memory) {}
-
+RiscV32Decoder::RiscV32Decoder(riscv::RiscVState *state, util::MemoryInterface *memory) : state_(state), memory_(memory) {
+    riscv_isa_factory_ = new RiscV32IsaFactory();
+    riscv_isa_ = new RiscV32IInstructionSet(state, riscv_isa_factory_);
+    riscv_encoding_ = new RiscV32IEncoding(state);
+    inst_db_ = state_->db_factory()->Allocate<uint32_t>(1);
+}
 // Destructor.
-// RiscV32Decoder::~RiscV32Decoder() {}
+RiscV32Decoder::~RiscV32Decoder() {
+    inst_db_->DecRef();
+    delete riscv_isa_;
+    delete riscv_isa_factory_;
+    delete riscv_encoding_;
+}
 
 // DecodeInstruction method.
-// Instruction *RiscV32Decoder::DecodeInstruction(uint64_t address) {}
+Instruction *RiscV32Decoder::DecodeInstruction(uint64_t address) {
+    memory_->Load(address, inst_db_, nullptr, nullptr);
+    uint32_t iword = inst_db_->Get<uint32_t>(0);
+    riscv_encoding_->ParseInstruction(iword);
+    auto *instruction = riscv_isa_->Decode(address, riscv_encoding_);
+    return instruction;
+}
 
 }  // namespace codelab
 }  // namespace sim

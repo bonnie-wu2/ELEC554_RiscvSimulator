@@ -35,7 +35,58 @@ using ::mpact::sim::generic::PredicateOperandInterface;
 using ::mpact::sim::generic::SourceOperandInterface;
 
 // Exercise 2.
+class RiscV32IEncoding : public RiscV32IEncodingBase {
+ public:
+  explicit RiscV32IEncoding(riscv::RiscVState *state);
+  ~RiscV32IEncoding() override = default;
 
+  void ParseInstruction(uint32_t inst_word);
+
+//Trivial overrides
+  ResourceOperandInterface *GetSimpleResourceOperand(SlotEnum, int, OpcodeEnum,
+                                                     SimpleResourceVector &,
+                                                     int) override {
+    return nullptr;
+  }
+
+  ResourceOperandInterface *GetComplexResourceOperand(SlotEnum, int, OpcodeEnum,
+                                                      ComplexResourceEnum, int,
+                                                      int) override {
+    return nullptr;
+  }
+  PredicateOperandInterface *GetPredicate(SlotEnum, int, OpcodeEnum, PredOpEnum) override {
+    return nullptr;
+  }
+  int GetLatency(SlotEnum, int, OpcodeEnum, DestOpEnum, int) override {
+    return 0;
+  }
+
+  OpcodeEnum GetOpcode(SlotEnum, int) override { return opcode_; }
+
+  SourceOperandInterface *GetSource(SlotEnum, int, OpcodeEnum, SourceOpEnum op,
+    int) override;
+
+  DestinationOperandInterface *GetDestination(SlotEnum, int, OpcodeEnum,
+                                              DestOpEnum op, int,
+                                              int latency) override;
+ private:
+  void InitializeSourceOperandGetters();
+  void InitializeDestinationOperandGetters();
+
+  riscv::RiscVState *state_;
+  uint32_t inst_word_;
+  OpcodeEnum opcode_;
+
+  absl::AnyInvocable<SourceOperandInterface *()>
+      source_op_getters_[static_cast<int>(SourceOpEnum::kPastMaxValue)];
+  absl::AnyInvocable<DestinationOperandInterface *(int)>
+      dest_op_getters_[static_cast<int>(DestOpEnum::kPastMaxValue)];
+
+  const std::string xreg_alias_[32] = {
+      "zero", "ra", "sp", "gp", "tp",  "t0",  "t1", "t2", "s0", "s1", "a0",
+      "a1",   "a2", "a3", "a4", "a5",  "a6",  "a7", "s2", "s3", "s4", "s5",
+      "s6",   "s7", "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"};
+};
 }  // namespace codelab
 }  // namespace sim
 }  // namespace mpact
